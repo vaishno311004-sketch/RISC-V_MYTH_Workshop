@@ -112,6 +112,13 @@ vvp -N testbench.vvp
 
 The [checked-in `firmware_day2.c`](firmware_day2.c) sets `count = 3`, corresponding to the final **sum = 6** simulation. The screenshot showing **sum = 3** records an earlier parameter setting, not the current source's output.
 
+
+## Additional exercise — Spike ISA simulation (prepared)
+
+An extra [native GCC, RISC-V cross-compilation, objdump and Spike debugging exercise](Spike_Exercise/README.md) has been added with [`sum1ton.c`](Spike_Exercise/sum1ton.c). It compares `-O1` and `-Ofast` and describes `spike pk` and interactive `spike -d` testing.
+
+**Status:** Instructions and source are available, but this extension has **not yet been execution-verified**; the six screenshots and results above document only the original PicoRV32 experiment. Spike output and screenshots must be captured on the user's Ubuntu setup before the exercise is marked complete.
+
 ## 4. Results and learning outcomes
 
 | Test | Expected | Recorded |
