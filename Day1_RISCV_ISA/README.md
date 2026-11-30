@@ -134,7 +134,47 @@ riscv64-linux-gnu-objdump -d unsignedHighest_riscv | grep -A 25 '<main>:'
 
 For the assembly sum exercise, the captured build used `load.s`. That file is **visible in the screenshots but is not currently checked into Day 1**; add the original source before claiming the example is fully reproducible from this folder.
 
-## 4. Conclusion
+## 4. Additional experiment — Spike interactive debugging (30 November 2026)
+
+Alongside the original Day 1 RISC-V cross-compilation and QEMU work, an additional RISC-V ISA simulator exercise was carried out using **Spike 1.1.1-dev** and a custom-built RISC-V Proxy Kernel (PK).
+
+### C program, compilation and disassembly
+
+The supplemental summation program `sum1ton.c` computes **1 + 2 + … + 100 = 5050**. The source and a separate step-by-step guide are in the [Day 2 Spike exercise folder](../Day2_PicoRV32/Spike_Exercise/README.md).
+
+From `~/riscv_myth_github`, the following results were observed:
+
+- Native `gcc sum1ton.c -o sum1ton_native && ./sum1ton_native`: **5050**.
+- `riscv64-linux-gnu-gcc -static -O1 -march=rv64gc -mabi=lp64d`: generated `sum1ton_O1.elf`.
+- The corresponding `-Ofast` command generated `sum1ton_Ofast.elf`.
+- `riscv64-linux-gnu-objdump -d` displayed the RISC-V instructions; the optimized output showed the result constructed from `lui` and `addi`.
+- `qemu-riscv64 ./sum1ton_O1.elf` printed **5050** and returned exit status **0**.
+
+### Spike debugger session
+
+The actual debugger invocation used the full PK path because Spike could not resolve the short name `pk`:
+
+```bash
+spike -d /home/vidyashree/riscv-tools/riscv64-linux-gnu/bin/pk ./sum1ton_O1.elf
+```
+
+In Spike's interactive `(spike)` prompt, the following commands were demonstrated:
+
+```text
+pc 0
+reg 0 a0
+reg 0 a2
+reg 0 sp
+until pc 0 800001f8
+```
+
+The first two instructions observed during stepping were at PC `0x1000` (`auipc t0, 0x0`) and `0x1004` (`addi a1, t0, 32`). After those steps, `pc 0` printed `0x1008`. Early in startup, `a0`, `a2` and `sp` were zero.
+
+**Execution limitation:** Noninteractive `spike pk` did **not** complete this program: it timed out (status `124`). Instruction tracing revealed repeated `trap_illegal_instruction` exceptions in the Proxy Kernel, including at `0x8000639a`. The source of those illegal instructions has not been conclusively resolved. The screenshot of the debugger session demonstrates instruction stepping and register inspection, **not** a successful full Spike run.
+
+**Screenshot:** The original Spike terminal screenshot from the 30 November session still needs to be uploaded to `Day1_RISCV_ISA/Screenshots/`; it has not yet been committed to GitHub.
+
+## 5. Conclusion
 
 Day 1 connected C source code, RISC-V cross-compilation, emulated execution, machine-level disassembly, assembly functions and address calculations. The screenshots document both correct outputs and the practical debugging steps required to reach them.
 
